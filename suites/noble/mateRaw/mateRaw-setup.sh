@@ -210,7 +210,7 @@ default-layout='mutiny'
 
 # Match the dark Ubuntu MATE 21.04 Mutiny appearance in the reference desktop.
 [org/mate/interface]
-gtk-theme='Yaru-MATE-dark'
+gtk-theme='Yaru-dark'
 icon-theme='Yaru-MATE-dark'
 
 [org/mate/Marco/general]
