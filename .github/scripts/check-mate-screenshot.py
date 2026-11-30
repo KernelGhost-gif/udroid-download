@@ -4,7 +4,7 @@
 from pathlib import Path
 import sys
 
-from PIL import Image
+from PIL import Image, ImageFilter, ImageStat
 
 
 def ratio(image: Image.Image, predicate) -> float:
@@ -53,6 +53,19 @@ def main() -> int:
     visible_ratio = visible / total
     chromatic_ratio = chromatic / total
 
+    # The configured Hirsute-Hippo_Grey wallpaper is intentionally grayscale.
+    # Chroma is therefore not a valid blank-screen test. Measure texture in the
+    # wallpaper's central area instead, excluding the panel and left dock.
+    wallpaper_region = desktop.crop((
+        int(desktop_width * 0.10),
+        int(desktop_height * 0.12),
+        int(desktop_width * 0.98),
+        int(desktop_height * 0.94),
+    )).convert("L")
+    wallpaper_stddev = ImageStat.Stat(wallpaper_region).stddev[0]
+    wallpaper_edges = wallpaper_region.filter(ImageFilter.FIND_EDGES)
+    wallpaper_edge_ratio = ratio(wallpaper_edges, lambda value: value > 18)
+
     # Mutiny uses Plank as a persistent vertical dock. The strip is deliberately
     # wider than the dock so the check remains robust at different resolutions.
     dock_strip = desktop.crop((0, 0, max(1, int(desktop_width * 0.08)), desktop_height))
@@ -63,13 +76,15 @@ def main() -> int:
         f"{width}x{height}, "
         f"non-dark={visible_ratio:.1%}, "
         f"colourful={chromatic_ratio:.1%}, "
+        f"wallpaper-stddev={wallpaper_stddev:.1f}, "
+        f"wallpaper-edges={wallpaper_edge_ratio:.1%}, "
         f"left-dock-dark={left_dock_ratio:.1%}"
     )
 
-    if visible_ratio < 0.20 or chromatic_ratio < 0.10:
+    if visible_ratio < 0.20 or wallpaper_stddev < 5.0 or wallpaper_edge_ratio < 0.008:
         print(
-            "FAIL: desktop canvas is mostly blank/black; Caja has not rendered "
-            "the Ubuntu MATE wallpaper.",
+            "FAIL: desktop canvas is mostly blank/black or Caja has not rendered "
+            "a detailed wallpaper texture.",
             file=sys.stderr,
         )
         return 1
