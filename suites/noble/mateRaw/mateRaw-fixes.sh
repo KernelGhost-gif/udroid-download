@@ -206,6 +206,7 @@ fi
     printf "brisk_menu_type=%s\n" "$brisk_menu_type"
     printf "gtk_theme=%s\n" "$gtk_theme"
     printf "icon_theme=%s\n" "$icon_theme"
+    printf "marco_theme=%s\n" "$marco_theme"
     printf "background=%s\n" "$background"
     printf "marco_pid=%s\n" "$wm_pid"
     printf "plank_pid=%s\n" "$dock_pid"
