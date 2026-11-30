@@ -117,7 +117,7 @@ gsettings set org.mate.caja.desktop computer-icon-visible false
 gsettings set org.mate.caja.desktop home-icon-visible false
 gsettings set org.mate.caja.desktop trash-icon-visible false
 gsettings set org.mate.caja.desktop volumes-visible false
-gsettings set org.mate.background picture-filename "/usr/share/backgrounds/ubuntu-mate-hirsute/Hirsute-Hippo_WP_2560x1440_Grey.png"
+gsettings set org.mate.background picture-filename "/usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png"
 gsettings set org.mate.background picture-options "zoom"
 
 # These are the same values mate-tweak applies when selecting the Mutiny dock.

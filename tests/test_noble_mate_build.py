@@ -242,6 +242,7 @@ do_unmount() { :; }
         self.assertEqual(fixes.count("XKB_CONFIG_ROOT=/usr/share/X11/xkb"), 2)
         self.assertIn("WINDOW_MANAGER=/usr/bin/marco", fixes)
         self.assertIn('gsettings set org.mate.Marco.general theme "Yaru-dark"', fixes)
+        self.assertIn('gsettings set org.mate.background picture-filename "/usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png"', fixes)
         self.assertIn('marco_theme="$(gsettings get org.mate.Marco.general theme)"', fixes)
 
     def test_default_mate_session_uses_the_schema_dconf_path_and_marco(self):
