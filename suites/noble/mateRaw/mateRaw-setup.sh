@@ -240,7 +240,7 @@ trash-icon-visible=false
 volumes-visible=false
 
 [org/mate/desktop/background]
-picture-filename='/usr/share/backgrounds/ubuntu-mate-hirsute/Jammy-Jellyfish_WP_4096x2304_Green.png'
+picture-filename='/usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png'
 picture-options='zoom'
 EOF_SESSION_DCONF
 
