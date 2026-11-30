@@ -240,6 +240,8 @@ do_unmount() { :; }
         self.assertIn("UDROID_MATE_RUNTIME_DIR", fixes)
         self.assertEqual(fixes.count("XKB_CONFIG_ROOT=/usr/share/X11/xkb"), 2)
         self.assertIn("WINDOW_MANAGER=/usr/bin/marco", fixes)
+        self.assertIn('gsettings set org.mate.Marco.general theme "Yaru-dark"', fixes)
+        self.assertIn('marco_theme="$(gsettings get org.mate.Marco.general theme)"', fixes)
 
     def test_default_mate_session_uses_the_schema_dconf_path_and_marco(self):
         setup = (VARIANT / "mateRaw-setup.sh").read_text()
@@ -250,6 +252,8 @@ do_unmount() { :; }
         self.assertIn("filemanager='caja'", setup)
         self.assertIn("default-layout='mutiny'", setup)
         self.assertIn("dock='plank'", setup)
+        self.assertIn("[org/mate/Marco/general]", setup)
+        self.assertIn("theme='Yaru-dark'", setup)
         self.assertIn("picture-filename='/usr/share/backgrounds/ubuntu-mate-hirsute/Hirsute-Hippo_WP_2560x1440_Grey.png'", setup)
         self.assertIn("required-components-list=['panel']", setup)
         self.assertNotIn("[org/mate/session]", setup)
@@ -282,6 +286,7 @@ do_unmount() { :; }
                     "if [ \"$1\" = get ] && [ \"$2\" = org.mate.panel ] && [ \"$3\" = default-layout ]; then echo \"'mutiny'\"; fi\n"
                     "if [ \"$1\" = get ] && [ \"$2\" = org.mate.session.required-components ] && [ \"$3\" = dock ]; then echo \"'plank'\"; fi\n"
                     "if [ \"$1\" = get ] && [ \"$2\" = com.solus-project.brisk-menu ] && [ \"$3\" = window-type ]; then echo \"'dash'\"; fi\n"
+                    "if [ \"$1\" = get ] && [ \"$2\" = org.mate.Marco.general ] && [ \"$3\" = theme ]; then echo \"'Yaru-dark'\"; fi\n"
                     "exit 0\n"
                 ),
                 "dconf": (
