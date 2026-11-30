@@ -338,6 +338,7 @@ do_unmount() { :; }
             self.assertIn("Required dock component: 'plank'", result.stdout)
             self.assertIn("Plank dock position: 'left'", result.stdout)
             self.assertIn("brisk_menu_type='dash'", (runtime / "mate-desktop-state.txt").read_text())
+            self.assertIn("marco_theme='Yaru-dark'", (runtime / "mate-desktop-state.txt").read_text())
             self.assertTrue((runtime / "mate-desktop-state.txt").exists())
             self.assertTrue(caja_started.exists(), "Caja desktop was not launched")
             self.assertEqual(caja_started.read_text().strip(), "--no-default-window --force-desktop")
