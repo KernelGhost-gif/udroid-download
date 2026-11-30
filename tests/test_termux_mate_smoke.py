@@ -101,7 +101,11 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
         checker = ROOT / ".github/scripts/check-mate-screenshot.py"
         self.assertTrue(checker.is_file())
         self.assertIn('/usr/bin/python3 "$GITHUB_WORKSPACE/.github/scripts/check-mate-screenshot.py"', self.content)
-        self.assertIn("chromatic_ratio < 0.10", checker.read_text())
+        checker_source = checker.read_text()
+        self.assertIn("wallpaper_stddev < 5.0", checker_source)
+        self.assertIn("wallpaper_edge_ratio < 0.008", checker_source)
+        self.assertIn("ImageFilter.FIND_EDGES", checker_source)
+        self.assertNotIn("chromatic_ratio < 0.10", checker_source)
 
 
     def test_uses_adb_reverse_https_tunnel_and_official_cdn_sources(self):
