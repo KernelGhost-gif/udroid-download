@@ -242,5 +242,15 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
         self.assertIn('install_apk_without_streaming "$X11_APK" /data/local/tmp/termux-x11.apk com.termux.x11', self.content)
 
 
+    def test_masks_android_restricted_proc_stat_for_libgtop_desktop_services(self):
+        self.assertIn('FAKE_PROC_STAT="$HOME/noble-mate-proc-stat"', self.content)
+        self.assertIn('cat > "$FAKE_PROC_STAT" <<\'PROC_STAT\'', self.content)
+        self.assertIn('cpu  1 0 1 100 0 0 0 0 0 0', self.content)
+        self.assertIn('-b "$FAKE_PROC_STAT:/proc/stat"', self.content)
+        self.assertIn("libgtop", self.content)
+        self.assertIn('state_ok=true', self.content)
+        self.assertIn('&& [ "$state_ok" = true ]', self.content)
+
+
 if __name__ == "__main__":
     unittest.main()
