@@ -53,9 +53,8 @@ def main() -> int:
     visible_ratio = visible / total
     chromatic_ratio = chromatic / total
 
-    # The configured Hirsute-Hippo_Grey wallpaper is intentionally grayscale.
-    # Chroma is therefore not a valid blank-screen test. Measure texture in the
-    # wallpaper's central area instead, excluding the panel and left dock.
+    # The Jammy Jellyfish wallpaper contains detailed artwork. Measure texture in
+    # its central area, excluding the panel and left dock.
     wallpaper_region = desktop.crop((
         int(desktop_width * 0.10),
         int(desktop_height * 0.12),

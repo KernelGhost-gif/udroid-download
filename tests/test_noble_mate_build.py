@@ -162,7 +162,7 @@ do_unmount() { :; }
         self.assertIn("mate-control-center", setup)
         self.assertIn("mate-terminal", setup)
         self.assertIn("plank", setup)
-        self.assertIn("ubuntu-mate-wallpapers-hirsute", setup)
+        self.assertIn("ubuntu-mate-wallpapers-jammy", setup)
         for package in (
             "ayatana-indicator-application",
             "ayatana-indicator-datetime",
@@ -189,10 +189,11 @@ do_unmount() { :; }
         self.assertIn("gvfs-backends", setup)
         self.assertIn("udroid-web-browser.desktop", setup)
         self.assertIn("epiphany %U", setup)
-        self.assertIn("Yaru-MATE-dark", setup)
+        self.assertIn("gtk-theme='Yaru-MATE-dark'", setup)
+        self.assertIn("icon-theme='Yaru-MATE-dark'", setup)
         self.assertIn("default-layout='mutiny'", setup)
         self.assertIn("dock='plank'", setup)
-        self.assertIn("Hirsute-Hippo_WP_2560x1440_Grey.png", setup)
+        self.assertIn("Jammy-Jellyfish_WP_4096x2304_Green.png", setup)
         fixes = (VARIANT / "mateRaw-fixes.sh").read_text()
         self.assertIn("Mutiny-dark", fixes)
         self.assertIn("window-type='dash'", setup)
@@ -254,7 +255,9 @@ do_unmount() { :; }
         self.assertIn("dock='plank'", setup)
         self.assertIn("[org/mate/Marco/general]", setup)
         self.assertIn("theme='Yaru-dark'", setup)
-        self.assertIn("picture-filename='/usr/share/backgrounds/ubuntu-mate-hirsute/Hirsute-Hippo_WP_2560x1440_Grey.png'", setup)
+        self.assertIn("[net/launchpad/plank/docks/dock1]", setup)
+        self.assertIn("theme='Mutiny-dark'", setup)
+        self.assertIn("picture-filename='/usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png'", setup)
         self.assertIn("required-components-list=['panel']", setup)
         self.assertNotIn("[org/mate/session]", setup)
         self.assertNotIn("dock=''", setup)

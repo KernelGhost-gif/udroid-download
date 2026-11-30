@@ -57,7 +57,7 @@ apt-get install -y --no-install-recommends \
     ubuntu-mate-icon-themes \
     ubuntu-mate-themes \
     ubuntu-mate-wallpapers-common \
-    ubuntu-mate-wallpapers-hirsute \
+    ubuntu-mate-wallpapers-jammy \
     x11-utils \
     x11-xserver-utils \
     xauth \
@@ -208,13 +208,23 @@ dock='plank'
 [org/mate/panel]
 default-layout='mutiny'
 
-# Match the dark Ubuntu MATE 21.04 Mutiny appearance in the reference desktop.
+[net/launchpad/plank/docks/dock1]
+alignment='fill'
+hide-mode='none'
+icon-size=56
+items-alignment='start'
+position='left'
+theme='Mutiny-dark'
+zoom-enabled=false
+
+# Match Jammy's dark Ubuntu MATE appearance: Yaru-MATE for GTK/icons,
+# Yaru for Marco's window borders, and the Mutiny-dark Plank dock.
 [org/mate/interface]
-gtk-theme='Yaru-dark'
+gtk-theme='Yaru-MATE-dark'
 icon-theme='Yaru-MATE-dark'
 
 [org/mate/Marco/general]
-theme='Yaru-MATE-dark'
+theme='Yaru-dark'
 compositing-manager=true
 
 # Mutiny uses Brisk Menu's dash presentation and retains its visible Menu label.
@@ -230,7 +240,7 @@ trash-icon-visible=false
 volumes-visible=false
 
 [org/mate/desktop/background]
-picture-filename='/usr/share/backgrounds/ubuntu-mate-hirsute/Hirsute-Hippo_WP_2560x1440_Grey.png'
+picture-filename='/usr/share/backgrounds/ubuntu-mate-hirsute/Jammy-Jellyfish_WP_4096x2304_Green.png'
 picture-options='zoom'
 EOF_SESSION_DCONF
 

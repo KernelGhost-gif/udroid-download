@@ -164,7 +164,7 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
             "ubuntu-mate-themes",
             "ubuntu-mate-icon-themes",
             "ubuntu-mate-wallpapers-common",
-            "ubuntu-mate-wallpapers-hirsute",
+            "ubuntu-mate-wallpapers-jammy",
             "mate-indicator-applet",
             "mate-applet-brisk-menu",
             "plank",
@@ -178,7 +178,7 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
         self.assertIn("Ubuntu MATE panel layout: \'mutiny\'", self.content)
         self.assertIn("mutiny.layout", self.content)
         self.assertIn("mutiny.dock", self.content)
-        self.assertIn("Hirsute-Hippo_WP_2560x1440_Grey.png", self.content)
+        self.assertIn("Jammy-Jellyfish_WP_4096x2304_Green.png", self.content)
 
     def test_emulator_enables_kvm_and_only_uses_tcg_as_fallback(self):
         workflow = (ROOT / ".github/workflows/noble-mate-termux-smoke.yml").read_text()
@@ -205,7 +205,7 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
             "Ubuntu MATE panel layout: 'mutiny'",
             "pgrep -x plank",
             "plank_dock=$dock_ok",
-            "Hirsute-Hippo_WP_2560x1440_Grey.png",
+            "Jammy-Jellyfish_WP_4096x2304_Green.png",
         ):
             self.assertIn(expected, self.content)
         fixes = (ROOT / "suites/noble/mateRaw/mateRaw-fixes.sh").read_text()

@@ -264,7 +264,7 @@ for command in mate-session mate-panel marco caja plank mate-tweak mate-control-
 done
 require_executable "$ROOTFS/usr/local/bin/udroid-mate-x11"
 for path in \
-  usr/share/backgrounds/ubuntu-mate-hirsute/Hirsute-Hippo_WP_2560x1440_Grey.png \
+  usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png \
   usr/share/mate-panel/layouts/mutiny.layout \
   usr/share/mate-panel/layouts/mutiny.dock \
   usr/share/plank/themes/Mutiny-dark/dock.theme \
@@ -445,7 +445,7 @@ for package in \
   mate-applet-brisk-menu \
   plank \
   mate-tweak \
-  ubuntu-mate-wallpapers-hirsute \
+  ubuntu-mate-wallpapers-jammy \
   ayatana-indicator-application \
   ayatana-indicator-datetime \
   ayatana-indicator-messages \
@@ -482,7 +482,7 @@ if [ ! -s "$desktop_state" ]; then
   cat "$HOME/mate-session.log" >&2 || true
   exit 30
 fi
-for expected in "mutiny" "plank" "left" "dash" "Yaru-MATE-dark" "Hirsute-Hippo_WP_2560x1440_Grey.png" "marco_pid=" "plank_pid=" "caja_pid="; do
+for expected in "mutiny" "plank" "left" "dash" "Yaru-MATE-dark" "Jammy-Jellyfish_WP_4096x2304_Green.png" "marco_pid=" "plank_pid=" "caja_pid="; do
   if ! grep -Fq "$expected" "$desktop_state"; then
     log "The live desktop state is missing expected Mutiny setting: $expected"
     cat "$desktop_state" >&2
