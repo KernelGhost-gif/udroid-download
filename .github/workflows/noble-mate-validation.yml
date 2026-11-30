@@ -78,7 +78,7 @@ jobs:
             usr/bin/plank \
             usr/bin/mate-tweak \
             usr/local/bin/udroid-mate-x11 \
-            usr/share/backgrounds/ubuntu-mate-hirsute/Hirsute-Hippo_WP_2560x1440_Grey.png \
+            usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png \
             usr/share/mate-panel/layouts/mutiny.layout \
             usr/share/mate-panel/layouts/mutiny.dock \
             etc/dconf/db/local.d/00-udroid-mate-session \

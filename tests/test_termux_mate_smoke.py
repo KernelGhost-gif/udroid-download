@@ -218,6 +218,13 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
         self.assertIn("dconf read /net/launchpad/plank/docks/dock1/position", fixes)
         self.assertIn("dock='plank'", (ROOT / "suites/noble/mateRaw/mateRaw-setup.sh").read_text())
 
+    def test_workflows_validate_the_jammy_wallpaper_asset(self):
+        expected = "usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png"
+        for name in ("noble-mate-validation.yml", "noble-mate-termux-smoke.yml"):
+            workflow = (ROOT / ".github/workflows" / name).read_text()
+            self.assertIn(expected, workflow)
+            self.assertNotIn("Hirsute-Hippo_WP_2560x1440_Grey.png", workflow)
+
     def test_smoke_rejects_the_unavailable_firefox_snap_launcher(self):
         self.assertIn("udroid-web-browser.desktop", self.content)
         self.assertIn("firefox_firefox.desktop", self.content)
