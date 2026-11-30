@@ -63,7 +63,7 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
         self.assertIn("/usr/bin/env -i", self.content)
 
     def test_requires_the_full_mate_desktop_and_plank_dock_for_success(self):
-        self.assertIn('if [ "$session_ok" != true ] || [ "$panel_ok" != true ] || [ "$wm_ok" != true ] || [ "$caja_ok" != true ] || [ "$dock_ok" != true ]; then', self.content)
+        self.assertIn('if [ "$session_ok" != true ] || [ "$panel_ok" != true ] || [ "$wm_ok" != true ] || [ "$caja_ok" != true ] || [ "$dock_ok" != true ] || [ "$state_ok" != true ]; then', self.content)
         self.assertIn('pgrep -x caja', self.content)
         self.assertIn('pgrep -x plank', self.content)
         self.assertIn('plank_dock=$dock_ok', self.content)
