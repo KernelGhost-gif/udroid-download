@@ -288,6 +288,23 @@ if ! grep -Fq "default-layout='mutiny'" "$MUTINY_DCONF"; then
   exit 42
 fi
 
+# Android restricts Termux apps from reading the host /proc/stat. libgtop,
+# used by Marco and BAMF, aborts when that file cannot be opened. Provide a
+# minimal, valid proc-stat snapshot inside the PRoot view without changing the
+# Android host's procfs or weakening the app sandbox.
+FAKE_PROC_STAT="$HOME/noble-mate-proc-stat"
+cat > "$FAKE_PROC_STAT" <<'PROC_STAT'
+cpu  1 0 1 100 0 0 0 0 0 0
+cpu0 1 0 1 100 0 0 0 0 0 0
+intr 0
+ctxt 0
+btime 1
+processes 1
+procs_running 1
+procs_blocked 0
+softirq 0
+PROC_STAT
+chmod 0644 "$FAKE_PROC_STAT"
 # termux-exec rewrites absolute executable paths for Android; that behavior
 # breaks guest executable lookup in PRoot. Clear it before every guest PRoot
 # command, including the package metadata check below.
@@ -339,6 +356,7 @@ nohup "$PREFIX/bin/proot" \
   -r "$ROOTFS" \
   -b /dev \
   -b /proc \
+  -b "$FAKE_PROC_STAT:/proc/stat" \
   -b /sys \
   -b "$TMPDIR:/tmp" \
   -b /dev/urandom:/dev/random \
@@ -361,25 +379,27 @@ nohup "$PREFIX/bin/proot" \
   > "$HOME/mate-session.log" 2>&1 < /dev/null &
 echo "$!" > "$HOME/mate-proot.pid"
 
-log "Waiting for MATE session, panel, and window manager"
+log "Waiting for MATE session, panel, window manager, and launcher state"
 session_ok=false
 panel_ok=false
 wm_ok=false
 caja_ok=false
 dock_ok=false
+state_ok=false
 for attempt in $(seq 1 90); do
   if pgrep -x mate-session >/dev/null 2>&1; then session_ok=true; else session_ok=false; fi
   if pgrep -x mate-panel >/dev/null 2>&1; then panel_ok=true; else panel_ok=false; fi
   if pgrep -x marco >/dev/null 2>&1; then wm_ok=true; else wm_ok=false; fi
   if pgrep -x caja >/dev/null 2>&1; then caja_ok=true; else caja_ok=false; fi
   if pgrep -x plank >/dev/null 2>&1; then dock_ok=true; else dock_ok=false; fi
-  if [ "$session_ok" = true ] && [ "$panel_ok" = true ] && [ "$wm_ok" = true ] && [ "$caja_ok" = true ] && [ "$dock_ok" = true ]; then
+  if [ -s "$TMPDIR/mate-runtime-termux-ci/mate-desktop-state.txt" ]; then state_ok=true; else state_ok=false; fi
+  if [ "$session_ok" = true ] && [ "$panel_ok" = true ] && [ "$wm_ok" = true ] && [ "$caja_ok" = true ] && [ "$dock_ok" = true ] && [ "$state_ok" = true ]; then
     break
   fi
   sleep 2
 done
 
-log "MATE process check: session=$session_ok panel=$panel_ok marco=$wm_ok caja_desktop=$caja_ok plank_dock=$dock_ok"
+log "MATE process check: session=$session_ok panel=$panel_ok marco=$wm_ok caja_desktop=$caja_ok plank_dock=$dock_ok state_file=$state_ok"
 ps -eo pid,comm,args > "$HOME/mate-processes.txt" || true
 if [ -s "$TMPDIR/mate-runtime-termux-ci/marco.log" ]; then
   cp "$TMPDIR/mate-runtime-termux-ci/marco.log" "$HOME/marco.log"
@@ -393,7 +413,7 @@ fi
 if [ -s "$TMPDIR/mate-runtime-termux-ci/plank.log" ]; then
   cp "$TMPDIR/mate-runtime-termux-ci/plank.log" "$HOME/plank.log"
 fi
-if [ "$session_ok" != true ] || [ "$panel_ok" != true ] || [ "$wm_ok" != true ] || [ "$caja_ok" != true ] || [ "$dock_ok" != true ]; then
+if [ "$session_ok" != true ] || [ "$panel_ok" != true ] || [ "$wm_ok" != true ] || [ "$caja_ok" != true ] || [ "$dock_ok" != true ] || [ "$state_ok" != true ]; then
   cat "$HOME/mate-session.log" >&2 || true
   cat "$HOME/termux-x11.log" >&2 || true
   exit 21
