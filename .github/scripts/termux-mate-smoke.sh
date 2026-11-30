@@ -30,6 +30,11 @@ collect_diagnostics() {
     adb shell run-as com.termux /system/bin/cat "$TERMUX_HOME/$f" \
       >> "$OUT_DIR/termux-runtime-logs.txt" 2>&1 || true
   done
+  for f in marco.log caja-desktop.log plank.log mate-desktop-state.txt; do
+    echo "===== runtime/$f =====" >> "$OUT_DIR/termux-runtime-logs.txt"
+    adb shell run-as com.termux /system/bin/cat "$TERMUX_PREFIX/tmp/mate-runtime-termux-ci/$f" \
+      >> "$OUT_DIR/termux-runtime-logs.txt" 2>&1 || true
+  done
   if [ -n "${proxy_pid:-}" ]; then
     kill "$proxy_pid" 2>/dev/null || true
   fi
@@ -320,6 +325,16 @@ do
   }
 done
 
+# Prove that the exact file overlay used by the MATE process is visible from
+# inside the guest. Do not start X11 or a desktop session if PRoot rejected it.
+if ! "$PREFIX/bin/proot" --link2symlink -0 -r "$ROOTFS" \
+    -b /proc -b "$FAKE_PROC_STAT:/proc/stat" -w /root \
+    /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+    /usr/bin/head -n 1 /proc/stat | grep -Eq '^cpu[[:space:]]'; then
+  log "PRoot cannot read the synthetic /proc/stat overlay required by libgtop"
+  exit 43
+fi
+log "PASS: synthetic /proc/stat is visible inside the Noble rootfs"
 
 log "Starting the real Termux:X11 server on display :0"
 TERMUX_X11_DEBUG=1 nohup termux-x11 :0 \
