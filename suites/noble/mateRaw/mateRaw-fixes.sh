@@ -111,7 +111,7 @@ gsettings set com.solus-project.brisk-menu window-type "dash"
 gsettings set com.solus-project.brisk-menu label-visible true
 gsettings set org.mate.interface gtk-theme "Yaru-MATE-dark"
 gsettings set org.mate.interface icon-theme "Yaru-MATE-dark"
-gsettings set org.mate.Marco.general theme "Yaru-MATE-dark"
+gsettings set org.mate.Marco.general theme "Yaru-dark"
 gsettings set org.mate.Marco.general compositing-manager false
 gsettings set org.mate.caja.desktop computer-icon-visible false
 gsettings set org.mate.caja.desktop home-icon-visible false
@@ -193,8 +193,9 @@ dock_position="$(dconf read /net/launchpad/plank/docks/dock1/position)"
 brisk_menu_type="$(gsettings get com.solus-project.brisk-menu window-type)"
 gtk_theme="$(gsettings get org.mate.interface gtk-theme)"
 icon_theme="$(gsettings get org.mate.interface icon-theme)"
+marco_theme="$(gsettings get org.mate.Marco.general theme)"
 background="$(gsettings get org.mate.background picture-filename)"
-if [[ "$panel_layout" != *mutiny* || "$dock_component" != *plank* || "$dock_position" != *left* || "$brisk_menu_type" != *dash* ]]; then
+if [[ "$panel_layout" != *mutiny* || "$dock_component" != *plank* || "$dock_position" != *left* || "$brisk_menu_type" != *dash* || "$marco_theme" != *Yaru-dark* ]]; then
     printf "[udroid-mate] ERROR: live desktop settings are not Mutiny/Plank-left (layout=%s dock=%s position=%s)\n" "$panel_layout" "$dock_component" "$dock_position" >&2
     exit 1
 fi
