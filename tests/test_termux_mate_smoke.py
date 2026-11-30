@@ -247,6 +247,8 @@ class TermuxMateSmokeScriptTest(unittest.TestCase):
         self.assertIn('cat > "$FAKE_PROC_STAT" <<\'PROC_STAT\'', self.content)
         self.assertIn('cpu  1 0 1 100 0 0 0 0 0 0', self.content)
         self.assertIn('-b "$FAKE_PROC_STAT:/proc/stat"', self.content)
+        self.assertIn('/usr/bin/head -n 1 /proc/stat | grep -Eq \'^cpu[[:space:]]\'', self.content)
+        self.assertIn("synthetic /proc/stat is visible inside the Noble rootfs", self.content)
         self.assertIn("libgtop", self.content)
         self.assertIn('state_ok=true', self.content)
         self.assertIn('&& [ "$state_ok" = true ]', self.content)
