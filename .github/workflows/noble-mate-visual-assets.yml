@@ -40,6 +40,7 @@ jobs:
             mate-indicator-applet
             mate-applet-brisk-menu
             proot
+            neofetch
           )
           for package in "${packages[@]}"; do
             echo "===== apt-get download $package ====="
@@ -64,6 +65,11 @@ jobs:
           git clone --filter=blob:none --depth=1 https://github.com/Bonandry/suru-plus-ubuntu.git "$RUNNER_TEMP/suru-plus-ubuntu"
           git -C "$RUNNER_TEMP/suru-plus-ubuntu" rev-parse HEAD | tee "$out/suru-plus-ubuntu.commit"
           cp -a "$RUNNER_TEMP/suru-plus-ubuntu/Suru++-Ubuntu" "$out/Suru++-Ubuntu"
+          suru_commit="$(git -C "$RUNNER_TEMP/suru-plus-ubuntu" rev-parse HEAD)"
+          curl --fail --location --retry 5 --retry-all-errors \
+            --output "$out/suru-plus-ubuntu-$suru_commit.tar.gz" \
+            "https://codeload.github.com/Bonandry/suru-plus-ubuntu/tar.gz/$suru_commit"
+          sha256sum "$out/suru-plus-ubuntu-$suru_commit.tar.gz" | tee "$out/suru-plus-ubuntu.tarball.sha256"
           cp "$RUNNER_TEMP/suru-plus-ubuntu/LICENSE" "$RUNNER_TEMP/suru-plus-ubuntu/COPYING" "$out/" 2>/dev/null || true
           cp "$RUNNER_TEMP/suru-plus-ubuntu/AUTHORS" "$RUNNER_TEMP/suru-plus-ubuntu/CREDITS" "$out/" 2>/dev/null || true
 
