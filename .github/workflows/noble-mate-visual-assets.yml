@@ -52,6 +52,9 @@ jobs:
           curl --fail --location --retry 5 --retry-all-errors \
             --output ubuntu-wallpapers-hirsute_21.04.1-0ubuntu1_all.deb \
             https://old-releases.ubuntu.com/ubuntu/pool/main/u/ubuntu-wallpapers/ubuntu-wallpapers-hirsute_21.04.1-0ubuntu1_all.deb
+          curl --fail --location --retry 5 --retry-all-errors \
+            --output ubuntu-wallpapers_21.04.1-0ubuntu1_all.deb \
+            https://old-releases.ubuntu.com/ubuntu/pool/main/u/ubuntu-wallpapers/ubuntu-wallpapers_21.04.1-0ubuntu1_all.deb
 
       - name: Fetch the exact Suru++ Ubuntu icon theme source
         shell: bash
@@ -69,10 +72,12 @@ jobs:
         run: |
           set -Eeuo pipefail
           out="$RUNNER_TEMP/noble-mate-visual-assets"
-          mkdir -p "$out/extracted" "$out/extracted-original-hirsute"
+          mkdir -p "$out/extracted" "$out/extracted-original-hirsute" "$out/extracted-original-default"
           for deb in "$out"/debs/*.deb; do
             if [[ "$deb" == *ubuntu-wallpapers-hirsute_21.04.1-0ubuntu1_all.deb ]]; then
               dpkg-deb -x "$deb" "$out/extracted-original-hirsute"
+            elif [[ "$deb" == *ubuntu-wallpapers_21.04.1-0ubuntu1_all.deb ]]; then
+              dpkg-deb -x "$deb" "$out/extracted-original-default"
             else
               dpkg-deb -x "$deb" "$out/extracted"
             fi
@@ -82,8 +87,10 @@ jobs:
             dpkg-deb -f "$out"/debs/*.deb Package Version Architecture 2>/dev/null || true
             echo "### Wallpaper files (Noble compatibility packages)"
             find "$out/extracted/usr/share/backgrounds" -type f 2>/dev/null | sort
-            echo "### Original Hirsute 21.04 wallpaper files"
+            echo "### Original Hirsute 21.04 supplementary wallpaper files"
             find "$out/extracted-original-hirsute/usr/share/backgrounds" -type f 2>/dev/null | sort
+            echo "### Original Hirsute 21.04 default wallpaper files"
+            find "$out/extracted-original-default/usr/share/backgrounds" -type f 2>/dev/null | sort
             echo "### GTK and Marco themes"
             find "$out/extracted/usr/share/themes" -maxdepth 3 -name index.theme -o -name metacity-theme-1.xml 2>/dev/null | sort
             echo "### Icon theme names"
