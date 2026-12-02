@@ -115,6 +115,21 @@ printf '%s\n' "$SURU_PLUS_COMMIT" > /usr/share/doc/suru-plus-ubuntu/source-commi
 gtk-update-icon-cache --force --quiet /usr/share/icons/Suru++-Ubuntu || true
 rm -rf "$VISUAL_ASSET_DIR"
 
+# Keep the reference-style clock visible even when PRoot has no host indicator
+# services to populate IndicatorAppletCompleteFactory.
+MUTINY_LAYOUT="/usr/share/mate-panel/layouts/mutiny.layout"
+if [[ -f "$MUTINY_LAYOUT" ]] && ! grep -Fq 'ClockAppletFactory::ClockApplet' "$MUTINY_LAYOUT"; then
+    cat >> "$MUTINY_LAYOUT" <<'MUTINY_CLOCK'
+[Object udroid-clock]
+object-type=applet
+applet-iid=ClockAppletFactory::ClockApplet
+toplevel-id=top
+position=160
+relative-to-edge=end
+locked=true
+MUTINY_CLOCK
+fi
+
 # Mutiny's upstream Plank profile includes a Firefox Snap launcher.
 # Snap services do not run in Termux PRoot, so use a normal Ubuntu browser.
 install -d /usr/share/applications
