@@ -350,6 +350,7 @@ sleep 4
 run_phase "Open Termux:X11 activity" 30 \
   am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity \
     > "$HOME/termux-x11-activity.log" 2>&1
+sleep 2
 run_phase "Set immersive fullscreen and hide additional keyboard" 30 \
   termux-x11-preference "fullscreen"="true" "showAdditionalKbd"="false"
 printf 'fullscreen=true\\nshowAdditionalKbd=false\\n' > "$HOME/termux-x11-preferences.txt"
