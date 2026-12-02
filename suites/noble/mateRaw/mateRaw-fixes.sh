@@ -101,6 +101,15 @@ command -v dconf >/dev/null 2>&1 || {
     exit 1
 }
 
+# Reset stale first-login panel state once, then instantiate the packaged Mutiny
+# layout. This ensures the top-right notification and indicator applets exist.
+mkdir -p "$HOME/.config/mate"
+if [[ ! -f "$HOME/.config/mate/udroid-mutiny-layout-initialized" ]]; then
+    rm -rf "$HOME/.config/mate/panel2.d"
+    dconf reset -f /org/mate/panel/
+    gsettings set org.mate.panel default-layout "mutiny"
+    touch "$HOME/.config/mate/udroid-mutiny-layout-initialized"
+fi
 gsettings set org.mate.session required-components-list "[\"panel\"]"
 gsettings set org.mate.panel default-layout "mutiny"
 # The session manager owns the top panel. Start the remaining desktop services
@@ -109,15 +118,15 @@ gsettings set org.mate.panel default-layout "mutiny"
 gsettings set org.mate.session.required-components dock "plank"
 gsettings set com.solus-project.brisk-menu window-type "dash"
 gsettings set com.solus-project.brisk-menu label-visible true
-gsettings set org.mate.interface gtk-theme "Yaru-MATE-dark"
-gsettings set org.mate.interface icon-theme "Yaru-MATE-dark"
+gsettings set org.mate.interface gtk-theme "Yaru-dark"
+gsettings set org.mate.interface icon-theme "Suru++-Ubuntu"
 gsettings set org.mate.Marco.general theme "Yaru-dark"
 gsettings set org.mate.Marco.general compositing-manager false
 gsettings set org.mate.caja.desktop computer-icon-visible false
 gsettings set org.mate.caja.desktop home-icon-visible false
 gsettings set org.mate.caja.desktop trash-icon-visible false
 gsettings set org.mate.caja.desktop volumes-visible false
-gsettings set org.mate.background picture-filename "/usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png"
+gsettings set org.mate.background picture-filename "/usr/share/backgrounds/warty-final-ubuntu.png"
 gsettings set org.mate.background picture-options "zoom"
 
 # These are the same values mate-tweak applies when selecting the Mutiny dock.
@@ -195,7 +204,7 @@ gtk_theme="$(gsettings get org.mate.interface gtk-theme)"
 icon_theme="$(gsettings get org.mate.interface icon-theme)"
 marco_theme="$(gsettings get org.mate.Marco.general theme)"
 background="$(gsettings get org.mate.background picture-filename)"
-if [[ "$panel_layout" != *mutiny* || "$dock_component" != *plank* || "$dock_position" != *left* || "$brisk_menu_type" != *dash* || "$marco_theme" != *Yaru-dark* ]]; then
+if [[ "$panel_layout" != *mutiny* || "$dock_component" != *plank* || "$dock_position" != *left* || "$brisk_menu_type" != *dash* || "$gtk_theme" != *Yaru-dark* || "$icon_theme" != *Suru++-Ubuntu* || "$marco_theme" != *Yaru-dark* || "$background" != *warty-final-ubuntu.png* ]]; then
     printf "[udroid-mate] ERROR: live desktop settings are not Mutiny/Plank-left (layout=%s dock=%s position=%s)\n" "$panel_layout" "$dock_component" "$dock_position" >&2
     exit 1
 fi
@@ -212,8 +221,30 @@ fi
     printf "plank_pid=%s\n" "$dock_pid"
     printf "caja_pid=%s\n" "$desktop_pid"
 } > "$XDG_RUNTIME_DIR/mate-desktop-state.txt"
+dconf dump /org/mate/panel/ > "$XDG_RUNTIME_DIR/mate-panel-dconf.txt" 2>&1 || true
+ps -eo pid,comm,args > "$XDG_RUNTIME_DIR/mate-processes.txt" 2>&1 || true
 printf "[udroid-mate] Plank dock position: %s\n" "$dock_position"
 printf "[udroid-mate] Caja desktop is running (pid %s)\n" "$desktop_pid"
+
+# Only the smoke-test environment asks for a terminal window so its screenshot
+# mirrors the reference. Normal user sessions start with a clean desktop.
+if [[ "${UDROID_MATE_SHOWCASE:-0}" == "1" ]]; then
+    if ! command -v neofetch >/dev/null 2>&1; then
+        printf "[udroid-mate] ERROR: neofetch is missing from showcase image\\n" >&2
+        exit 1
+    fi
+    mate-terminal --window \\
+        --title="udroid@localhost:~ (as aid_u0_a285)" \\
+        --geometry=80x24+1390+72 \\
+        --command="bash -lc 'neofetch; exec bash'" \\
+        >> "$XDG_RUNTIME_DIR/showcase-terminal.log" 2>&1 &
+    sleep 2
+    if ! pgrep -x mate-terminal >/dev/null 2>&1; then
+        printf "[udroid-mate] ERROR: reference terminal window did not open\\n" >&2
+        cat "$XDG_RUNTIME_DIR/showcase-terminal.log" >&2 || true
+        exit 1
+    fi
+fi
 
 # Allow Brisk Menu and Ayatana indicator factories to finish activating.
 sleep 3
