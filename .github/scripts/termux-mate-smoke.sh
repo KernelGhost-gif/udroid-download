@@ -25,12 +25,12 @@ collect_diagnostics() {
   adb shell run-as com.termux /system/bin/ls -l "$TERMUX_PREFIX/bin/bash" \
     > "$OUT_DIR/termux-bash-file.txt" 2>&1
   : > "$OUT_DIR/termux-runtime-logs.txt"
-  for f in mate-session.log caja-desktop.log mate-desktop-state.txt plank.log termux-x11.log termux-x11-activity.log mate-processes.txt x11-sockets.txt marco.log termux-main-InRelease; do
+  for f in mate-session.log caja-desktop.log mate-desktop-state.txt mate-panel-dconf.txt mate-processes.txt plank.log showcase-terminal.log termux-x11-preferences.txt termux-x11.log termux-x11-activity.log x11-sockets.txt marco.log termux-main-InRelease; do
     echo "===== $f =====" >> "$OUT_DIR/termux-runtime-logs.txt"
     adb shell run-as com.termux /system/bin/cat "$TERMUX_HOME/$f" \
       >> "$OUT_DIR/termux-runtime-logs.txt" 2>&1 || true
   done
-  for f in marco.log caja-desktop.log plank.log mate-desktop-state.txt; do
+  for f in marco.log caja-desktop.log plank.log mate-desktop-state.txt mate-panel-dconf.txt showcase-terminal.log; do
     echo "===== runtime/$f =====" >> "$OUT_DIR/termux-runtime-logs.txt"
     adb shell run-as com.termux /system/bin/cat "$TERMUX_PREFIX/tmp/mate-runtime-termux-ci/$f" \
       >> "$OUT_DIR/termux-runtime-logs.txt" 2>&1 || true
@@ -139,6 +139,10 @@ adb shell pm grant com.termux.x11 android.permission.POST_NOTIFICATIONS 2>/dev/n
 adb shell cmd appops set com.termux POST_NOTIFICATION allow 2>/dev/null || true
 adb shell cmd appops set com.termux.x11 POST_NOTIFICATION allow 2>/dev/null || true
 adb shell settings put system screen_off_timeout 1800000
+# Rotate the emulator to landscape before Termux:X11 creates its display.
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+adb shell cmd window user-rotation lock 1 >/dev/null 2>&1 || true
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
@@ -259,12 +263,14 @@ require_file() {
   fi
 }
 
-for command in mate-session mate-panel marco caja plank mate-tweak mate-control-center mate-terminal; do
+for command in mate-session mate-panel marco caja plank mate-tweak mate-control-center mate-terminal neofetch; do
   require_executable "$ROOTFS/usr/bin/$command"
 done
 require_executable "$ROOTFS/usr/local/bin/udroid-mate-x11"
 for path in \
-  usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png \
+  usr/share/backgrounds/warty-final-ubuntu.png \
+  usr/share/icons/Suru++-Ubuntu/index.theme \
+  usr/share/themes/Yaru-dark/gtk-3.0/gtk.css \
   usr/share/mate-panel/layouts/mutiny.layout \
   usr/share/mate-panel/layouts/mutiny.dock \
   usr/share/plank/themes/Mutiny-dark/dock.theme \
@@ -344,6 +350,9 @@ sleep 4
 run_phase "Open Termux:X11 activity" 30 \
   am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity \
     > "$HOME/termux-x11-activity.log" 2>&1
+run_phase "Set immersive fullscreen and hide additional keyboard" 30 \
+  termux-x11-preference "fullscreen"="true" "showAdditionalKbd"="false"
+printf 'fullscreen=true\\nshowAdditionalKbd=false\\n' > "$HOME/termux-x11-preferences.txt"
 log "Waiting up to 45 seconds for the Termux:X11 socket"
 socket_ready=false
 for attempt in $(seq 1 45); do
@@ -381,6 +390,7 @@ nohup "$PREFIX/bin/proot" \
     USER=root \
     LOGNAME=root \
     TERM=xterm-256color \
+    UDROID_MATE_SHOWCASE=1 \
     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     DISPLAY=:0 \
     XDG_SESSION_TYPE=x11 \
@@ -445,7 +455,11 @@ for package in \
   mate-applet-brisk-menu \
   plank \
   mate-tweak \
-  ubuntu-mate-wallpapers-jammy \
+  ubuntu-mate-wallpapers-hirsute \
+  suru-icon-theme \
+  yaru-theme-gtk \
+  yaru-theme-icon \
+  neofetch \
   ayatana-indicator-application \
   ayatana-indicator-datetime \
   ayatana-indicator-messages \
