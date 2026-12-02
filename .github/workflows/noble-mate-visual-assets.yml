@@ -39,11 +39,19 @@ jobs:
             plank
             mate-indicator-applet
             mate-applet-brisk-menu
+            proot
           )
           for package in "${packages[@]}"; do
             echo "===== apt-get download $package ====="
             apt-get download "$package"
           done
+
+          # The modern archive intentionally keeps the Hirsute wallpaper in
+          # grayscale. Fetch the original 21.04 package so the actual purple
+          # Hirsute Hippo wallpaper from the reference can be compared locally.
+          curl --fail --location --retry 5 --retry-all-errors \
+            --output ubuntu-wallpapers-hirsute_21.04.1-0ubuntu1_all.deb \
+            https://old-releases.ubuntu.com/ubuntu/pool/main/u/ubuntu-wallpapers/ubuntu-wallpapers-hirsute_21.04.1-0ubuntu1_all.deb
 
       - name: Fetch the exact Suru++ Ubuntu icon theme source
         shell: bash
@@ -61,15 +69,21 @@ jobs:
         run: |
           set -Eeuo pipefail
           out="$RUNNER_TEMP/noble-mate-visual-assets"
-          mkdir -p "$out/extracted"
+          mkdir -p "$out/extracted" "$out/extracted-original-hirsute"
           for deb in "$out"/debs/*.deb; do
-            dpkg-deb -x "$deb" "$out/extracted"
+            if [[ "$deb" == *ubuntu-wallpapers-hirsute_21.04.1-0ubuntu1_all.deb ]]; then
+              dpkg-deb -x "$deb" "$out/extracted-original-hirsute"
+            else
+              dpkg-deb -x "$deb" "$out/extracted"
+            fi
           done
           {
             echo "### Packages"
             dpkg-deb -f "$out"/debs/*.deb Package Version Architecture 2>/dev/null || true
-            echo "### Wallpaper files"
+            echo "### Wallpaper files (Noble compatibility packages)"
             find "$out/extracted/usr/share/backgrounds" -type f 2>/dev/null | sort
+            echo "### Original Hirsute 21.04 wallpaper files"
+            find "$out/extracted-original-hirsute/usr/share/backgrounds" -type f 2>/dev/null | sort
             echo "### GTK and Marco themes"
             find "$out/extracted/usr/share/themes" -maxdepth 3 -name index.theme -o -name metacity-theme-1.xml 2>/dev/null | sort
             echo "### Icon theme names"
