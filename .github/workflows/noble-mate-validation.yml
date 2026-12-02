@@ -78,11 +78,15 @@ jobs:
             usr/bin/plank \
             usr/bin/mate-tweak \
             usr/local/bin/udroid-mate-x11 \
-            usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png \
+            usr/share/backgrounds/warty-final-ubuntu.png \
             usr/share/mate-panel/layouts/mutiny.layout \
             usr/share/mate-panel/layouts/mutiny.dock \
             etc/dconf/db/local.d/00-udroid-mate-session \
             usr/share/plank/themes/Mutiny-dark/dock.theme \
+            usr/share/icons/Suru++-Ubuntu/index.theme \
+            usr/share/themes/Yaru-dark/gtk-3.0/gtk.css \
+            usr/share/backgrounds/warty-final-ubuntu.png \
+            usr/bin/neofetch \
             root/.config/plank/dock1/launchers/firefox_firefox.dockitem \
             root/.config/plank/dock1/launchers/caja-browser.dockitem \
             root/.config/plank/dock1/launchers/trash.dockitem \
