@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Reject a blank MATE desktop or a missing Mutiny left-side Plank dock."""
-
+"""Validate the Hirsute/Yaru/Mutiny desktop against the supplied reference screenshot."""
 from pathlib import Path
 import sys
 
@@ -25,78 +24,100 @@ def main() -> int:
         return 2
 
     width, height = image.size
-    if width < 320 or height < 480:
+    if width < 640 or height < 360:
         print(f"Screenshot dimensions are implausible: {width}x{height}", file=sys.stderr)
         return 1
+    if width <= height:
+        print(
+            f"FAIL: expected a landscape Termux:X11 desktop, got {width}x{height}. "
+            "Check Android rotation and Termux:X11 fullscreen preferences.",
+            file=sys.stderr,
+        )
+        return 1
 
-    # The CI emulator is portrait and shows Android status/navigation rows and
-    # Termux extra keys outside the X11 canvas. The desktop itself occupies the
-    # centre band. A landscape X11 capture is already almost entirely desktop.
-    if height > width:
-        desktop = image.crop((
-            0,
-            int(height * 0.035),
-            width,
-            int(height * 0.68),
-        ))
-    else:
-        desktop = image
-
+    desktop = image
     desktop_width, desktop_height = desktop.size
     pixels = list(desktop.getdata())
     total = len(pixels)
-    visible = sum(1 for r, g, b in pixels if max(r, g, b) > 24)
-    chromatic = sum(
+    visible_ratio = sum(1 for r, g, b in pixels if max(r, g, b) > 24) / total
+    chromatic_ratio = sum(
         1 for r, g, b in pixels
-        if max(r, g, b) > 35 and (max(r, g, b) - min(r, g, b)) > 14
-    )
-    visible_ratio = visible / total
-    chromatic_ratio = chromatic / total
+        if max(r, g, b) > 35 and max(r, g, b) - min(r, g, b) > 14
+    ) / total
 
-    # The Jammy Jellyfish wallpaper contains detailed artwork. Measure texture in
-    # its central area, excluding the panel and left dock.
     wallpaper_region = desktop.crop((
-        int(desktop_width * 0.10),
-        int(desktop_height * 0.12),
-        int(desktop_width * 0.98),
-        int(desktop_height * 0.94),
-    )).convert("L")
-    wallpaper_stddev = ImageStat.Stat(wallpaper_region).stddev[0]
-    wallpaper_edges = wallpaper_region.filter(ImageFilter.FIND_EDGES)
+        int(desktop_width * 0.05),
+        int(desktop_height * 0.05),
+        int(desktop_width * 0.97),
+        int(desktop_height * 0.95),
+    ))
+    wallpaper_hsv = wallpaper_region.convert("HSV")
+    purple_wallpaper_ratio = ratio(
+        wallpaper_hsv,
+        lambda pixel: 185 <= pixel[0] <= 238 and pixel[1] > 55 and pixel[2] > 30,
+    )
+    wallpaper_luma = wallpaper_region.convert("L")
+    wallpaper_stddev = ImageStat.Stat(wallpaper_luma).stddev[0]
+    wallpaper_edges = wallpaper_luma.filter(ImageFilter.FIND_EDGES)
     wallpaper_edge_ratio = ratio(wallpaper_edges, lambda value: value > 18)
 
-    # Mutiny uses Plank as a persistent vertical dock. The strip is deliberately
-    # wider than the dock so the check remains robust at different resolutions.
-    dock_strip = desktop.crop((0, 0, max(1, int(desktop_width * 0.08)), desktop_height))
-    left_dock_ratio = ratio(dock_strip, lambda rgb: max(rgb) < 80)
+    dock = desktop.crop((
+        0,
+        int(desktop_height * 0.035),
+        int(desktop_width * 0.055),
+        desktop_height,
+    ))
+    dock_dark_ratio = ratio(dock, lambda rgb: max(rgb) < 80)
+    dock_icon_ratio = ratio(dock, lambda rgb: max(rgb) > 125)
+
+    top_right_panel = desktop.crop((
+        int(desktop_width * 0.72),
+        0,
+        desktop_width,
+        int(desktop_height * 0.055),
+    ))
+    top_right_ink_ratio = ratio(top_right_panel, lambda rgb: max(rgb) > 120)
+
+    terminal_region = desktop.crop((
+        int(desktop_width * 0.58),
+        int(desktop_height * 0.08),
+        int(desktop_width * 0.97),
+        int(desktop_height * 0.65),
+    )).convert("L")
+    terminal_stddev = ImageStat.Stat(terminal_region).stddev[0]
+    terminal_edges = terminal_region.filter(ImageFilter.FIND_EDGES)
+    terminal_edge_ratio = ratio(terminal_edges, lambda value: value > 25)
 
     print(
-        "MATE Mutiny screenshot: "
-        f"{width}x{height}, "
-        f"non-dark={visible_ratio:.1%}, "
-        f"colourful={chromatic_ratio:.1%}, "
-        f"wallpaper-stddev={wallpaper_stddev:.1f}, "
-        f"wallpaper-edges={wallpaper_edge_ratio:.1%}, "
-        f"left-dock-dark={left_dock_ratio:.1%}"
+        f"MATE reference screenshot: {width}x{height}, "
+        f"non-dark={visible_ratio:.1%}, chromatic={chromatic_ratio:.1%}, "
+        f"purple-wallpaper={purple_wallpaper_ratio:.1%}, "
+        f"wallpaper-stddev={wallpaper_stddev:.1f}, wallpaper-edges={wallpaper_edge_ratio:.1%}, "
+        f"dock-dark={dock_dark_ratio:.1%}, dock-icons={dock_icon_ratio:.1%}, "
+        f"top-right-panel={top_right_ink_ratio:.1%}, "
+        f"terminal-stddev={terminal_stddev:.1f}, terminal-edges={terminal_edge_ratio:.1%}"
     )
 
-    if visible_ratio < 0.20 or wallpaper_stddev < 5.0 or wallpaper_edge_ratio < 0.008:
-        print(
-            "FAIL: desktop canvas is mostly blank/black or Caja has not rendered "
-            "a detailed wallpaper texture.",
-            file=sys.stderr,
-        )
+    failures = []
+    if visible_ratio < 0.85:
+        failures.append("desktop canvas is too dark")
+    if chromatic_ratio < 0.35 or purple_wallpaper_ratio < 0.55:
+        failures.append("the purple Hirsute Hippo wallpaper is not visible")
+    if wallpaper_stddev < 12.0 or wallpaper_edge_ratio < 0.025:
+        failures.append("wallpaper artwork is missing or not rendered")
+    if dock_dark_ratio < 0.40 or dock_icon_ratio < 0.07:
+        failures.append("the left Mutiny Plank dock is missing or empty")
+    if top_right_ink_ratio < 0.003:
+        failures.append("the top-right notification/indicator area is empty")
+    if terminal_stddev < 18.0 or terminal_edge_ratio < 0.035:
+        failures.append("the reference-style terminal window is not visible")
+
+    if failures:
+        for failure in failures:
+            print(f"FAIL: {failure}", file=sys.stderr)
         return 1
 
-    if left_dock_ratio < 0.20:
-        print(
-            "FAIL: Mutiny's vertical Plank dock is not visibly rendered along "
-            "the left edge of the desktop.",
-            file=sys.stderr,
-        )
-        return 1
-
-    print("PASS: the screenshot contains the wallpaper and a visible left-side Mutiny dock.")
+    print("PASS: landscape Hirsute wallpaper, Mutiny dock, top indicators and terminal are visible.")
     return 0
 
 
