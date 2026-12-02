@@ -13,12 +13,18 @@ export LANG=C
 apt-get update
 apt-get install -y --no-install-recommends \
     ca-certificates \
+    curl \
     dbus \
     dbus-bin \
     dbus-x11 \
     dconf-cli \
     fonts-noto-color-emoji \
     fonts-ubuntu \
+    libgtk-3-bin \
+    neofetch \
+    suru-icon-theme \
+    yaru-theme-gtk \
+    yaru-theme-icon \
     gvfs \
     gvfs-backends \
     libgl1-mesa-dri \
@@ -57,7 +63,8 @@ apt-get install -y --no-install-recommends \
     ubuntu-mate-icon-themes \
     ubuntu-mate-themes \
     ubuntu-mate-wallpapers-common \
-    ubuntu-mate-wallpapers-jammy \
+    ubuntu-mate-wallpapers-hirsute \
+    ubuntu-wallpapers-hirsute \
     x11-utils \
     x11-xserver-utils \
     xauth \
@@ -65,6 +72,48 @@ apt-get install -y --no-install-recommends \
     xterm \
     tigervnc-xorg-extension
 
+
+# Install the original Ubuntu 21.04 Hirsute wallpaper shown in the reference.
+# The current Noble archive only carries grayscale supplemental variants.
+VISUAL_ASSET_DIR="$(mktemp -d /tmp/udroid-mate-assets.XXXXXX)"
+WALLPAPER_DEB="$VISUAL_ASSET_DIR/ubuntu-wallpapers_21.04.1-0ubuntu1_all.deb"
+WALLPAPER_SHA256="4a4c94c687d0ee982f02dc7a6a18a749f0df82b32c7066077faf26cf4b9a1308"
+curl --fail --location --retry 5 --retry-all-errors \
+    --connect-timeout 20 --max-time 240 \
+    --output "$WALLPAPER_DEB" \
+    "https://old-releases.ubuntu.com/ubuntu/pool/main/u/ubuntu-wallpapers/ubuntu-wallpapers_21.04.1-0ubuntu1_all.deb"
+printf '%s  %s\n' "$WALLPAPER_SHA256" "$WALLPAPER_DEB" | sha256sum --check --strict
+dpkg-deb -x "$WALLPAPER_DEB" "$VISUAL_ASSET_DIR/wallpaper"
+test -s "$VISUAL_ASSET_DIR/wallpaper/usr/share/backgrounds/warty-final-ubuntu.png"
+install -D -m 0644 \
+    "$VISUAL_ASSET_DIR/wallpaper/usr/share/backgrounds/warty-final-ubuntu.png" \
+    /usr/share/backgrounds/warty-final-ubuntu.png
+install -D -m 0644 \
+    "$VISUAL_ASSET_DIR/wallpaper/usr/share/doc/ubuntu-wallpapers/copyright" \
+    /usr/share/doc/ubuntu-wallpapers-hirsute-reference/copyright
+
+# Install the Suru++-Ubuntu icon theme used by the reference screenshot.
+SURU_PLUS_COMMIT="a4285c3ab38a502b185cb22cd6cad0539f917d19"
+SURU_PLUS_SHA256="49c05d70846cb0e48f098cc52f2ad9d7fb7ae9f1dbabde7e5f7369b2dafea45b"
+SURU_PLUS_ARCHIVE="$VISUAL_ASSET_DIR/suru-plus-ubuntu-$SURU_PLUS_COMMIT.tar.gz"
+curl --fail --location --retry 5 --retry-all-errors \
+    --connect-timeout 20 --max-time 480 \
+    --output "$SURU_PLUS_ARCHIVE" \
+    "https://codeload.github.com/Bonandry/suru-plus-ubuntu/tar.gz/$SURU_PLUS_COMMIT"
+printf '%s  %s\n' "$SURU_PLUS_SHA256" "$SURU_PLUS_ARCHIVE" | sha256sum --check --strict
+tar --extract --gzip --file "$SURU_PLUS_ARCHIVE" --directory "$VISUAL_ASSET_DIR"
+SURU_PLUS_SOURCE="$VISUAL_ASSET_DIR/suru-plus-ubuntu-$SURU_PLUS_COMMIT/Suru++-Ubuntu"
+test -s "$SURU_PLUS_SOURCE/index.theme"
+install -d /usr/share/icons /usr/share/doc/suru-plus-ubuntu
+rm -rf /usr/share/icons/Suru++-Ubuntu
+cp -a "$SURU_PLUS_SOURCE" /usr/share/icons/Suru++-Ubuntu
+install -m 0644 "$VISUAL_ASSET_DIR/suru-plus-ubuntu-$SURU_PLUS_COMMIT/LICENSE" \
+    /usr/share/doc/suru-plus-ubuntu/copyright
+install -m 0644 "$VISUAL_ASSET_DIR/suru-plus-ubuntu-$SURU_PLUS_COMMIT/COPYING" \
+    /usr/share/doc/suru-plus-ubuntu/COPYING
+printf '%s\n' "$SURU_PLUS_COMMIT" > /usr/share/doc/suru-plus-ubuntu/source-commit
+gtk-update-icon-cache --force --quiet /usr/share/icons/Suru++-Ubuntu || true
+rm -rf "$VISUAL_ASSET_DIR"
 
 # Mutiny's upstream Plank profile includes a Firefox Snap launcher.
 # Snap services do not run in Termux PRoot, so use a normal Ubuntu browser.
@@ -220,8 +269,8 @@ zoom-enabled=false
 # Match Jammy's dark Ubuntu MATE appearance: Yaru-MATE for GTK/icons,
 # Yaru for Marco's window borders, and the Mutiny-dark Plank dock.
 [org/mate/interface]
-gtk-theme='Yaru-MATE-dark'
-icon-theme='Yaru-MATE-dark'
+gtk-theme='Yaru-dark'
+icon-theme='Suru++-Ubuntu'
 
 [org/mate/Marco/general]
 theme='Yaru-dark'
@@ -240,7 +289,7 @@ trash-icon-visible=false
 volumes-visible=false
 
 [org/mate/desktop/background]
-picture-filename='/usr/share/backgrounds/ubuntu-mate-jammy/Jammy-Jellyfish_WP_4096x2304_Green.png'
+picture-filename='/usr/share/backgrounds/warty-final-ubuntu.png'
 picture-options='zoom'
 EOF_SESSION_DCONF
 
