@@ -43,9 +43,10 @@ UDROID_GPU=auto udroid-desktop start
 ```
 
 Use the command matching the installed desktop. `auto` selects VirGL when the
-host process is visible in `/proc`; otherwise it selects llvmpipe. Override
-with `UDROID_GPU=virgl` or `UDROID_GPU=software`. A requested but unavailable
-VirGL host falls back to software with a warning so the desktop still starts.
+host process is visible in `/proc`; otherwise it selects llvmpipe. Set `UDROID_GPU=virgl` to force a VirGL
+attempt (useful if Android hides the host process from the guest's `/proc`),
+or `UDROID_GPU=software` to disable acceleration. With `auto`, the desktop
+always retains the software fallback when the host is not detected.
 
 ## Verify the renderer
 

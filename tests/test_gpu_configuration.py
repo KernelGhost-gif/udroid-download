@@ -12,6 +12,7 @@ HOST_HELPER = ROOT / "tools/termux/udroid-gpu-host"
 class GPUConfigurationTest(unittest.TestCase):
     def configure(self, running, mode="auto", extra=""):
         source = (
+            'set -e\n'
             f'source "{GPU_LIBRARY}"\n'
             f'udroid_gpu_virgl_server_running() {{ return {running}; }}\n'
             f'UDROID_GPU="{mode}"\n{extra}\n'
@@ -31,11 +32,11 @@ class GPUConfigurationTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "software|llvmpipe|1")
 
-    def test_requested_virgl_falls_back_cleanly_if_missing(self):
+    def test_explicit_virgl_attempts_backend_even_if_proc_scan_misses_host(self):
         result = self.configure(1, "virgl")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "software|llvmpipe|1")
-        self.assertIn("using llvmpipe", result.stderr)
+        self.assertEqual(result.stdout.strip(), "virgl|virpipe|")
+        self.assertIn("attempting VirGL anyway", result.stderr)
 
     def test_software_clears_android_driver_overrides(self):
         result = self.configure(0, "software",

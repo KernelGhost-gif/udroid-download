@@ -15,10 +15,9 @@ udroid_gpu_configure() {
     case "$requested" in
         auto) if udroid_gpu_virgl_server_running; then selected=virgl; else selected=software; fi ;;
         virgl)
-            if udroid_gpu_virgl_server_running; then selected=virgl
-            else
-                printf '[uDroid GPU] VirGL requested but host server is not running; using llvmpipe.\n' >&2
-                selected=software
+            selected=virgl
+            if ! udroid_gpu_virgl_server_running; then
+                printf '[uDroid GPU] Host server was not detected in /proc; attempting VirGL anyway.\n' >&2
             fi ;;
         software|llvmpipe|off) selected=software ;;
         *) printf '[uDroid GPU] Unknown UDROID_GPU=%s (use auto, virgl, or software).\n' "$requested" >&2; return 2 ;;
