@@ -28,9 +28,10 @@ bash tools/termux/udroid-gpu-host start
 bash tools/termux/udroid-gpu-host status
 ```
 
-The helper installs `x11-repo` and `virglrenderer-android`. It logs to
-`$HOME/.local/state/udroid-gpu/virgl.log`. Use the `stop` subcommand to stop
-the server. No root access is required.
+The helper installs `x11-repo` and `virglrenderer-android`, then copies
+itself to `$PREFIX/bin/udroid-gpu-host` so its subcommands are available from
+any Termux directory. It logs to `$HOME/.local/state/udroid-gpu/virgl.log`.
+Use `udroid-gpu-host stop` to stop the server. No root access is required.
 
 ## Launch a desktop
 

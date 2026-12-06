@@ -5,6 +5,7 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/udroid-gpu"
 PID_FILE="$STATE_DIR/virgl.pid"
 LOG_FILE="$STATE_DIR/virgl.log"
 SERVER="${PREFIX:-/data/data/com.termux/files/usr}/bin/virgl_test_server_android"
+SCRIPT_PATH="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/$(basename -- "${BASH_SOURCE[0]}")"
 usage() {
 cat <<'HELP'
 uDroid Termux GPU host helper
@@ -42,6 +43,10 @@ case "${1:-status}" in
         pkg update
         pkg install -y virglrenderer-android procps
         [[ -x "$SERVER" ]] || { echo "VirGL server package install failed" >&2; exit 1; }
+        if [[ "$SCRIPT_PATH" != "$PREFIX/bin/udroid-gpu-host" ]]; then
+            cp "$SCRIPT_PATH" "$PREFIX/bin/udroid-gpu-host"
+        fi
+        chmod 0755 "$PREFIX/bin/udroid-gpu-host"
         echo "Installed. Open Termux:X11, then run udroid-gpu-host start."
         ;;
     start)
