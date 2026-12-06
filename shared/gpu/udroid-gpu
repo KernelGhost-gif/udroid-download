@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+GPU_LIBRARY=/usr/local/lib/udroid-gpu.sh
+if [[ ! -r "$GPU_LIBRARY" ]]; then echo "uDroid GPU support is not installed" >&2; exit 1; fi
+# shellcheck source=/usr/local/lib/udroid-gpu.sh
+source "$GPU_LIBRARY"
+usage() {
+    echo "Usage: udroid-gpu [status|verify|info|help]"
+    echo "Select a desktop backend with UDROID_GPU=auto|virgl|software."
+}
+show_info() {
+    command -v glxinfo >/dev/null 2>&1 || { echo "glxinfo missing; install mesa-utils" >&2; return 127; }
+    glxinfo -B
+}
+case "${1:-status}" in
+    status) udroid_gpu_configure; show_info ;;
+    info) show_info ;;
+    verify)
+        udroid_gpu_configure
+        report="$(glxinfo -B 2>&1)" || { printf '%s\n' "$report" >&2; exit 1; }
+        printf '%s\n' "$report"
+        renderer="$(printf '%s\n' "$report" | sed -n 's/^OpenGL renderer string: *//p' | head -n 1)"
+        case "$renderer" in
+            *virgl*|*VirGL*) echo "GPU verification passed: $renderer" ;;
+            *llvmpipe*|*softpipe*|*Software*) echo "GPU verification failed: software renderer ($renderer)" >&2; exit 1 ;;
+            *) echo "Renderer not recognized as VirGL: ${renderer:-unknown}" >&2; exit 2 ;;
+        esac ;;
+    help|-h|--help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac
