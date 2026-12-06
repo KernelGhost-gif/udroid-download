@@ -36,6 +36,11 @@ EOF
 
     $SUDO install -d "$chroot_dir/udroid-build/overlay"
     $SUDO cp -a "$plasma_files/plasma-overlay/." "$chroot_dir/udroid-build/overlay/"
+    $SUDO install -d "$chroot_dir/usr/local/lib" "$chroot_dir/usr/local/bin"
+    $SUDO cp ../shared/gpu/udroid-gpu.sh "$chroot_dir/usr/local/lib/udroid-gpu.sh"
+    $SUDO cp ../shared/gpu/udroid-gpu "$chroot_dir/usr/local/bin/udroid-gpu"
+    $SUDO chmod 0644 "$chroot_dir/usr/local/lib/udroid-gpu.sh"
+    $SUDO chmod 0755 "$chroot_dir/usr/local/bin/udroid-gpu"
     $SUDO chown -R 0:0 "$chroot_dir/udroid-build"
 
     cp "$plasma_files/plasma-setup.sh" plasma-setup.sh

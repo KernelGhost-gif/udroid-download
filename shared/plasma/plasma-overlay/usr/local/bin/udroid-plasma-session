@@ -14,6 +14,15 @@ export QT_QPA_PLATFORM=xcb
 export XDG_MENU_PREFIX=plasma-
 export SHELL=${SHELL:-/bin/bash}
 
+if [ -r /usr/local/lib/udroid-gpu.sh ]; then
+    # shellcheck source=/usr/local/lib/udroid-gpu.sh
+    . /usr/local/lib/udroid-gpu.sh
+    udroid_gpu_configure
+else
+    export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+    echo '[uDroid Plasma] GPU helper missing; using software rendering.' >&2
+fi
+
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 0700 "$XDG_RUNTIME_DIR"
 

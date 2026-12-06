@@ -65,3 +65,13 @@ scripts and overlay in `shared/plasma/`.
 The release generator reads `ID` from each completed archive's `os-release`
 file and records it in `distro-data.json`. New variants need no separate distro
 mapping; conflicting IDs within one suite fail release metadata generation.
+
+## Optional Android GPU acceleration
+
+uDroid can use the Android GPU for guest OpenGL applications through a Termux
+VirGL host and Mesa's `virpipe` driver. Desktop launchers detect the host
+service and retain `llvmpipe` as a fallback. This is an OpenGL backend, not
+Vulkan passthrough.
+
+See [docs/gpu-acceleration.md](docs/gpu-acceleration.md) for host installation,
+desktop launch instructions, and renderer verification with `udroid-gpu verify`.

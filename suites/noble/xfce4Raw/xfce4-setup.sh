@@ -17,6 +17,7 @@ apt-get install -y --no-install-recommends \
     fonts-ubuntu \
     gvfs \
     gvfs-backends \
+    libgl1-mesa-dri libglx-mesa0 libegl1 libgles2 libgbm1 libdrm2 mesa-utils \
     thunar \
     thunar-volman \
     tumbler \

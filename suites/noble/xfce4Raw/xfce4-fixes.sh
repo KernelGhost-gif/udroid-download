@@ -45,9 +45,15 @@ export XDG_CURRENT_DESKTOP=XFCE
 export XDG_SESSION_DESKTOP=xfce
 export GDK_BACKEND=x11
 export GSK_RENDERER=cairo
-export LIBGL_ALWAYS_SOFTWARE=1
 export XDG_RUNTIME_DIR=/tmp/xdg-runtime-root
-unset GALLIUM_DRIVER MESA_LOADER_DRIVER_OVERRIDE
+if [ -r /usr/local/lib/udroid-gpu.sh ]; then
+    # shellcheck source=/usr/local/lib/udroid-gpu.sh
+    . /usr/local/lib/udroid-gpu.sh
+    udroid_gpu_configure
+else
+    export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+    echo '[uDroid XFCE] GPU helper missing; using software rendering.' >&2
+fi
 
 mkdir -p "$XDG_RUNTIME_DIR" /run/dbus
 chmod 0700 "$XDG_RUNTIME_DIR"
