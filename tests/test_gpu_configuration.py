@@ -49,10 +49,24 @@ class GPUConfigurationTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("Unknown UDROID_GPU", result.stderr)
 
-    def test_helper_syntax(self):
-        for path in (GPU_LIBRARY, GPU_CLI, HOST_HELPER):
-            result = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0, result.stderr)
+    def test_helper_and_modified_launcher_syntax(self):
+        scripts = (
+            GPU_LIBRARY, GPU_CLI, HOST_HELPER,
+            ROOT / "suites/plucky/gnomeRaw/gnomeRaw.sh",
+            ROOT / "suites/plucky/gnomeRaw/gnomeRaw-setup.sh",
+            ROOT / "suites/plucky/gnomeRaw/gnomeRaw-fixes.sh",
+            ROOT / "suites/noble/gnomeRaw/gnomeRaw.sh",
+            ROOT / "suites/noble/gnomeRaw/gnome-fixes.sh",
+            ROOT / "suites/noble/xfce4Raw/xfce4Raw.sh",
+            ROOT / "suites/noble/xfce4Raw/xfce4-setup.sh",
+            ROOT / "suites/noble/xfce4Raw/xfce4-fixes.sh",
+            ROOT / "shared/plasma/build.sh",
+            ROOT / "shared/plasma/plasma-overlay/usr/local/bin/udroid-plasma-session",
+        )
+        for path in scripts:
+            with self.subTest(path=path):
+                result = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

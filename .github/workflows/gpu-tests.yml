@@ -1,0 +1,62 @@
+name: GPU integration tests
+
+on:
+  push:
+    paths:
+      - "shared/gpu/**"
+      - "tools/termux/**"
+      - "docs/gpu-acceleration.md"
+      - "tests/test_gpu_configuration.py"
+      - "suites/noble/gnomeRaw/**"
+      - "suites/noble/xfce4Raw/**"
+      - "suites/plucky/gnomeRaw/**"
+      - "shared/plasma/**"
+      - ".github/workflows/gpu-tests.yml"
+  pull_request:
+    paths:
+      - "shared/gpu/**"
+      - "tools/termux/**"
+      - "docs/gpu-acceleration.md"
+      - "tests/test_gpu_configuration.py"
+      - "suites/noble/gnomeRaw/**"
+      - "suites/noble/xfce4Raw/**"
+      - "suites/plucky/gnomeRaw/**"
+      - "shared/plasma/**"
+      - ".github/workflows/gpu-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Shell checks and GPU configuration tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate shell syntax
+        run: |
+          set -euo pipefail
+          for script in \
+            shared/gpu/udroid-gpu.sh \
+            shared/gpu/udroid-gpu \
+            tools/termux/udroid-gpu-host \
+            suites/plucky/gnomeRaw/gnomeRaw.sh \
+            suites/plucky/gnomeRaw/gnomeRaw-setup.sh \
+            suites/plucky/gnomeRaw/gnomeRaw-fixes.sh \
+            suites/noble/gnomeRaw/gnomeRaw.sh \
+            suites/noble/gnomeRaw/gnome-fixes.sh \
+            suites/noble/xfce4Raw/xfce4Raw.sh \
+            suites/noble/xfce4Raw/xfce4-setup.sh \
+            suites/noble/xfce4Raw/xfce4-fixes.sh \
+            shared/plasma/build.sh \
+            shared/plasma/plasma-overlay/usr/local/bin/udroid-plasma-session
+          do
+            bash -n "$script"
+          done
+      - name: Run GPU configuration tests
+        run: python -m unittest discover -s tests -v
