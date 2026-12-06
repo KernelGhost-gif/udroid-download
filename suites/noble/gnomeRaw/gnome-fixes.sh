@@ -25,6 +25,16 @@ export XDG_CURRENT_DESKTOP=GNOME
 export XDG_SESSION_DESKTOP=gnome
 export DESKTOP_SESSION=gnome
 export GSK_RENDERER=cairo
+export GDK_BACKEND=x11
+if [[ -r /usr/local/lib/udroid-gpu.sh ]]; then
+  # shellcheck source=/usr/local/lib/udroid-gpu.sh
+  source /usr/local/lib/udroid-gpu.sh
+  udroid_gpu_configure
+else
+  export LIBGL_ALWAYS_SOFTWARE=1
+  export GALLIUM_DRIVER=llvmpipe
+  printf '[udroid-gnome] GPU helper missing; using software rendering.\\n' >&2
+fi
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/xdg-runtime-$(id -u)}"
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"

@@ -37,7 +37,7 @@ apt-get install -y \
   gnome-shell-extensions gnome-shell-extension-ubuntu-dock \
   dbus dbus-bin dbus-x11 dconf-cli xorg xauth x11-utils x11-xserver-utils \
   mesa-utils libgl1-mesa-dri libglx-mesa0 libegl1 libgles2 libgbm1 libdrm2 \
-  locales network-manager sudo nano wget curl git ca-certificates \
+  locales network-manager sudo nano wget curl git ca-certificates mesa-utils \
   fonts-ubuntu fonts-noto-color-emoji
 
 restore_policy_rc_d

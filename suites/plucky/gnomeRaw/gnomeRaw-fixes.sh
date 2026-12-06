@@ -49,10 +49,17 @@ export XDG_SESSION_TYPE=x11
 export XDG_CURRENT_DESKTOP=GNOME
 export XDG_SESSION_DESKTOP=gnome
 export DESKTOP_SESSION=gnome
-export LIBGL_ALWAYS_SOFTWARE=1
-export GALLIUM_DRIVER=llvmpipe
 export GSK_RENDERER=cairo
 export GDK_BACKEND=x11
+if [[ -r /usr/local/lib/udroid-gpu.sh ]]; then
+  # shellcheck source=/usr/local/lib/udroid-gpu.sh
+  source /usr/local/lib/udroid-gpu.sh
+  udroid_gpu_configure
+else
+  export LIBGL_ALWAYS_SOFTWARE=1
+  export GALLIUM_DRIVER=llvmpipe
+  printf '[udroid-gnome] GPU helper missing; using software rendering.\\n' >&2
+fi
 
 # A private runtime directory is required by modern GNOME. Allow an explicit
 # override, otherwise keep each Unix user in a separate directory.

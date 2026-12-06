@@ -12,6 +12,12 @@ ENABLE_EXIT=true
 ENABLE_USER_SETUP=false
 
 additional_setup() {
+  mkdir -p "$chroot_dir/usr/local/lib" "$chroot_dir/usr/local/bin"
+  cp ../shared/gpu/udroid-gpu.sh "$chroot_dir/usr/local/lib/udroid-gpu.sh"
+  cp ../shared/gpu/udroid-gpu "$chroot_dir/usr/local/bin/udroid-gpu"
+  chmod 0644 "$chroot_dir/usr/local/lib/udroid-gpu.sh"
+  chmod 0755 "$chroot_dir/usr/local/bin/udroid-gpu"
+
   # Plucky is built for ARM64 using the same Ports mirror used by the
   # Plucky rootfs. Keep this list aligned with the release's supported pockets.
   cat > "$chroot_dir/etc/apt/sources.list" <<SOURCES
