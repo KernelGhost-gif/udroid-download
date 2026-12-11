@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 # Build the Ubuntu Noble MATE desktop variant for uDroid.
 # shellcheck disable=SC1091
