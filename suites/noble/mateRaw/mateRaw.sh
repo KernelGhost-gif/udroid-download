@@ -2,7 +2,6 @@
 # Build the Ubuntu Noble MATE desktop variant for uDroid.
 # shellcheck disable=SC1091
 
-set -Eeuo pipefail
 
 source plugins/envsetup
 
